@@ -642,5 +642,5 @@ if __name__ == "__main__":
     try:
         main(sys.argv[1:])
     except (Refused, OSError, ValueError, IndexError, subprocess.TimeoutExpired) as error:
-        print(f"agent-slots: {error}", file=sys.stderr)
+        print(f"slots: {error}", file=sys.stderr)
         sys.exit(1)

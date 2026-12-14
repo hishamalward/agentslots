@@ -5,6 +5,11 @@ must be run against the exact release revision.
 
 ## Unreleased
 
+## 0.4.0
+
+- Combine Git worktrees, optional services and checked PR merges under `scripts/slots`.
+- Replace the old runtime entry point. Update callers and scheduled jobs to use `scripts/slots`.
+
 ## 0.3.1
 
 - Fix cleanup when managed processes change cwd within their owned worktree, while retaining identity and cwd-boundary checks.

@@ -196,7 +196,7 @@ agent_require_commands() {
     command -v "$command_name" >/dev/null 2>&1 || missing="$missing $command_name"
   done
   if [ -n "$missing" ]; then
-    echo "agent-slots: missing required command(s):${missing}" >&2
+    echo "slots: missing required command(s):${missing}" >&2
     return 1
   fi
 }
@@ -220,63 +220,63 @@ agent_config_validate() {
   # Resolve naming once for this validation; ownership checks still read fresh identity.
   local AGENT_PROJECT_SLUG="$AGENT_PROJECT_SLUG"
   AGENT_PROJECT_SLUG=$(agent_project_slug) || return 1
-  case "$AGENT_SLOT_MAX" in ""|*[!0-9]*|0|0[0-9]*) echo "agent-slots: AGENT_SLOT_MAX must be a positive integer without leading zeroes" >&2; return 1 ;; esac
+  case "$AGENT_SLOT_MAX" in ""|*[!0-9]*|0|0[0-9]*) echo "slots: AGENT_SLOT_MAX must be a positive integer without leading zeroes" >&2; return 1 ;; esac
   { [ "${#AGENT_SLOT_MAX}" -le 2 ] && [ "$AGENT_SLOT_MAX" -le 99 ]; } \
-    || { echo "agent-slots: AGENT_SLOT_MAX must be <= 99" >&2; return 1; }
+    || { echo "slots: AGENT_SLOT_MAX must be <= 99" >&2; return 1; }
   for value in "$AGENT_WEB_PORT_BASE" "$AGENT_METRO_PORT_BASE" "$AGENT_PORT_STEP"; do
-    case "$value" in ""|*[!0-9]*|0|0[0-9]*) echo "agent-slots: port bases and step must be positive integers without leading zeroes" >&2; return 1 ;; esac
+    case "$value" in ""|*[!0-9]*|0|0[0-9]*) echo "slots: port bases and step must be positive integers without leading zeroes" >&2; return 1 ;; esac
     { [ "${#value}" -le 5 ] && [ "$value" -le 65535 ]; } \
-      || { echo "agent-slots: port bases and step must be <= 65535" >&2; return 1; }
+      || { echo "slots: port bases and step must be <= 65535" >&2; return 1; }
   done
-  [ "$AGENT_PORT_STEP" -gt 0 ] || { echo "agent-slots: AGENT_PORT_STEP must be positive" >&2; return 1; }
+  [ "$AGENT_PORT_STEP" -gt 0 ] || { echo "slots: AGENT_PORT_STEP must be positive" >&2; return 1; }
   [ "$(agent_web_port "$AGENT_SLOT_MAX")" -le 65535 ] \
     && [ "$(agent_metro_port "$AGENT_SLOT_MAX")" -le 65535 ] \
-    || { echo "agent-slots: configured slot ports exceed 65535" >&2; return 1; }
-  [ -n "$AGENT_MAIN_BRANCH" ] || { echo "agent-slots: AGENT_MAIN_BRANCH must not be empty" >&2; return 1; }
+    || { echo "slots: configured slot ports exceed 65535" >&2; return 1; }
+  [ -n "$AGENT_MAIN_BRANCH" ] || { echo "slots: AGENT_MAIN_BRANCH must not be empty" >&2; return 1; }
   git check-ref-format --branch "$AGENT_MAIN_BRANCH" >/dev/null 2>&1 \
-    || { echo "agent-slots: invalid AGENT_MAIN_BRANCH: $AGENT_MAIN_BRANCH" >&2; return 1; }
+    || { echo "slots: invalid AGENT_MAIN_BRANCH: $AGENT_MAIN_BRANCH" >&2; return 1; }
   agent_identifier_valid "$(agent_project_slug)" \
-    || { echo "agent-slots: AGENT_PROJECT_SLUG must use letters, numbers and underscores" >&2; return 1; }
-  [ -n "$AGENT_PG_USER" ] || { echo "agent-slots: AGENT_PG_USER must not be empty" >&2; return 1; }
-  case "$AGENT_SIM_LOCK" in /*) ;; *) echo "agent-slots: AGENT_SIM_LOCK must be an absolute path" >&2; return 1 ;; esac
-  case "$AGENT_APP_DIR" in /*|*'/../'*|'../'*|*/'..') echo "agent-slots: AGENT_APP_DIR must stay inside the repository" >&2; return 1 ;; esac
-  case "$AGENT_MOBILE_DIR" in /*|*'/../'*|'../'*|*/'..') echo "agent-slots: AGENT_MOBILE_DIR must stay inside the repository" >&2; return 1 ;; esac
-  case "$AGENT_ENV_FILE" in ""|*/*) echo "agent-slots: AGENT_ENV_FILE must be a filename" >&2; return 1 ;; esac
-  case "$AGENT_CONFLICT_ENV_FILE" in */*) echo "agent-slots: AGENT_CONFLICT_ENV_FILE must be a filename" >&2; return 1 ;; esac
+    || { echo "slots: AGENT_PROJECT_SLUG must use letters, numbers and underscores" >&2; return 1; }
+  [ -n "$AGENT_PG_USER" ] || { echo "slots: AGENT_PG_USER must not be empty" >&2; return 1; }
+  case "$AGENT_SIM_LOCK" in /*) ;; *) echo "slots: AGENT_SIM_LOCK must be an absolute path" >&2; return 1 ;; esac
+  case "$AGENT_APP_DIR" in /*|*'/../'*|'../'*|*/'..') echo "slots: AGENT_APP_DIR must stay inside the repository" >&2; return 1 ;; esac
+  case "$AGENT_MOBILE_DIR" in /*|*'/../'*|'../'*|*/'..') echo "slots: AGENT_MOBILE_DIR must stay inside the repository" >&2; return 1 ;; esac
+  case "$AGENT_ENV_FILE" in ""|*/*) echo "slots: AGENT_ENV_FILE must be a filename" >&2; return 1 ;; esac
+  case "$AGENT_CONFLICT_ENV_FILE" in */*) echo "slots: AGENT_CONFLICT_ENV_FILE must be a filename" >&2; return 1 ;; esac
   for value in "$AGENT_SLOT_KEY" "$AGENT_DATABASE_URL_KEY"; do
-    agent_identifier_valid "$value" || { echo "agent-slots: invalid environment key: $value" >&2; return 1; }
+    agent_identifier_valid "$value" || { echo "slots: invalid environment key: $value" >&2; return 1; }
   done
   for value in "$AGENT_QUEUE_SCHEMA_KEY" "$AGENT_PUBLIC_URL_KEY"; do
-    [ -z "$value" ] || agent_identifier_valid "$value" || { echo "agent-slots: invalid environment key: $value" >&2; return 1; }
+    [ -z "$value" ] || agent_identifier_valid "$value" || { echo "slots: invalid environment key: $value" >&2; return 1; }
   done
   [ -z "$AGENT_INHERITED_QUEUE_SCHEMA" ] || agent_identifier_valid "$AGENT_INHERITED_QUEUE_SCHEMA" || {
-    echo "agent-slots: AGENT_INHERITED_QUEUE_SCHEMA must be an unquoted SQL identifier" >&2
+    echo "slots: AGENT_INHERITED_QUEUE_SCHEMA must be an unquoted SQL identifier" >&2
     return 1
   }
   for value in "$AGENT_QUEUE_SCHEMA_MAIN" "$AGENT_QUEUE_SCHEMA_PREFIX"; do
     [ -z "$AGENT_QUEUE_SCHEMA_KEY" ] || agent_identifier_valid "$value" || {
-      echo "agent-slots: queue schema names/prefixes must be unquoted SQL identifiers" >&2
+      echo "slots: queue schema names/prefixes must be unquoted SQL identifiers" >&2
       return 1
     }
   done
   for value in "$(agent_db_name 0)" "${AGENT_DATABASE_PREFIX:-$(agent_project_slug)_a}"; do
-    agent_identifier_valid "$value" || { echo "agent-slots: database names/prefixes must use letters, numbers and underscores" >&2; return 1; }
+    agent_identifier_valid "$value" || { echo "slots: database names/prefixes must use letters, numbers and underscores" >&2; return 1; }
   done
 
   n=0
   while [ "$n" -le "$AGENT_SLOT_MAX" ]; do
     for port in "$(agent_web_port "$n")" "$(agent_metro_port "$n")"; do
-      case "$seen_ports" in *" $port "*) echo "agent-slots: configured port formulas collide at $port" >&2; return 1 ;; esac
+      case "$seen_ports" in *" $port "*) echo "slots: configured port formulas collide at $port" >&2; return 1 ;; esac
       seen_ports="$seen_ports$port "
     done
     db=$(agent_db_name "$n")
-    [ "${#db}" -le 63 ] || { echo "agent-slots: database name exceeds PostgreSQL's 63-byte limit: $db" >&2; return 1; }
-    case "$seen_dbs" in *" $db "*) echo "agent-slots: configured database formulas collide at $db" >&2; return 1 ;; esac
+    [ "${#db}" -le 63 ] || { echo "slots: database name exceeds PostgreSQL's 63-byte limit: $db" >&2; return 1; }
+    case "$seen_dbs" in *" $db "*) echo "slots: configured database formulas collide at $db" >&2; return 1 ;; esac
     seen_dbs="$seen_dbs$db "
     if [ -n "$AGENT_QUEUE_SCHEMA_KEY" ]; then
       schema=$(agent_boss_schema "$n")
-      [ "${#schema}" -le 50 ] || { echo "agent-slots: pg-boss schema exceeds 50 bytes: $schema" >&2; return 1; }
-      case "$seen_schemas" in *" $schema "*) echo "agent-slots: configured queue schema formulas collide at $schema" >&2; return 1 ;; esac
+      [ "${#schema}" -le 50 ] || { echo "slots: pg-boss schema exceeds 50 bytes: $schema" >&2; return 1; }
+      case "$seen_schemas" in *" $schema "*) echo "slots: configured queue schema formulas collide at $schema" >&2; return 1 ;; esac
       seen_schemas="$seen_schemas$schema "
     fi
     n=$((n + 1))
@@ -294,7 +294,7 @@ if [ -z "$_agent_config_path" ]; then
   [ -z "$_agent_current_root" ] || _agent_config_path="$_agent_current_root/.agent-slots.conf"
   [ -f "$_agent_config_path" ] || _agent_config_path=""
 elif [ ! -f "$_agent_config_path" ]; then
-  echo "agent-slots: AGENT_CONFIG does not exist: $_agent_config_path" >&2
+  echo "slots: AGENT_CONFIG does not exist: $_agent_config_path" >&2
   return 1 2>/dev/null || exit 1
 fi
 # shellcheck disable=SC1090  # the project configuration path is resolved at runtime

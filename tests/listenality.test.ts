@@ -69,7 +69,7 @@ describe('Listenality adoption adapter', () => {
     mkdirSync(path.join(f.repo, 'node_modules'));
     writeFileSync(path.join(f.repo, 'node_modules/fixture-package'), 'original dependency\n');
     execFileSync('git', ['worktree', 'add', '-qb', 'feat/code', wt], { cwd: f.repo });
-    const r = spawnSync('bash', ['scripts/agent-slots', 'attach', '--worktree', wt, '--prepare'], { cwd: f.repo, env: f.env, encoding: 'utf8' });
+    const r = spawnSync('bash', ['scripts/slots', 'attach', '--worktree', wt, '--prepare'], { cwd: f.repo, env: f.env, encoding: 'utf8' });
     expect(r.status, r.stderr).toBe(0);
     expect(statSync(path.join(wt, 'node_modules')).isDirectory()).toBe(true);
     expect(readFileSync(path.join(wt, 'node_modules/fixture-package'), 'utf8')).toBe('original dependency\n');
@@ -79,7 +79,7 @@ describe('Listenality adoption adapter', () => {
     expect(existsSync(path.join(wt, 'docs/plans'))).toBe(false);
     expect(readFileSync(f.env.MOCK_LOG, 'utf8')).toBe(`${wt}/apps/web|prisma generate\n`);
     for (const command of ['web', 'mobile']) {
-      const denied = spawnSync('bash', ['scripts/agent-slots', 'start', command, '--worktree', wt], { cwd: wt, env: f.env, encoding: 'utf8' });
+      const denied = spawnSync('bash', ['scripts/slots', 'start', command, '--worktree', wt], { cwd: wt, env: f.env, encoding: 'utf8' });
       expect(denied.status).toBe(1);
       expect(denied.stderr).toContain('attach this worktree');
     }

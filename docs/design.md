@@ -4,7 +4,7 @@ A Git linked worktree separates source files. It does not give a local app its o
 
 ## Responsibility boundary
 
-AgentSlots does not create branches or worktrees, manage task plans, or remove Git worktrees. The user or a repo script (for example `scripts/workstream`) creates the linked worktree and passes its path to `scripts/agent-slots`. AgentSlots may prepare dependencies or allocate selected runtime resources. Its `release` and `sweep` operations affect runtime resources only.
+The `slots` command delegates Git operations to workstream.sh and checked pull request merges to merge.sh. The runtime can attach to any existing linked worktree. Release and sweep leave Git state alone. Only explicit `done` removes a worktree.
 
 Service selection is explicit: `web`, `db`, `queue` and `mobile`. No service flag means no runtime resource allocation. Queue selection also provisions a database because its schema needs a backing database. Mobile selects its configured Metro port; simulator exclusivity remains the separate `sim-lock` operation. `--prepare` runs the project's dependency/code generation hook without allocating services.
 
@@ -20,7 +20,7 @@ No background daemon is installed. Heartbeat and sweep are explicit commands. A 
 
 | Resource | Behavior |
 |---|---|
-| Source files | Existing linked worktree supplied by the caller; never deleted by AgentSlots |
+| Source files | Git worktree created with new or supplied by the caller |
 | Web/mobile ports | Configured numbers checked for availability; application binds them |
 | PostgreSQL | Local per-worktree database when `db` or `queue` is selected |
 | pg-boss queue | Optional schema per worktree; only the configured owner slot registers recurring schedules |

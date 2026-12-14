@@ -46,7 +46,7 @@ describe('managed runtime lifecycle', () => {
   }
 
   function run(args: string[]) {
-    return spawnSync(path.join(main, 'scripts/agent-slots'), args, {
+    return spawnSync(path.join(main, 'scripts/slots'), args, {
       cwd: base, encoding: 'utf8', env, timeout: 15000,
     });
   }
