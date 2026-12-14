@@ -17,9 +17,9 @@ Give each change a Git worktree. Add services only when needed, then merge the c
 
 ## See it work
 
-![Recorded AgentSlots walkthrough: attach a web-only runtime, start a preview, pause it, and release its resources while both Git worktrees remain.](docs/demo.gif)
+![AgentSlots creates two Git worktrees, reserves a web port for one, releases the port and finishes both workstreams.](docs/demo.gif)
 
-Recorded with the previous command name. A real disposable web-only workflow, with abridged output. [Static view](docs/demo-poster.svg) · [Commands and recording details](docs/demo.md).
+[Static view](docs/demo-poster.svg) · [Reproduce the walkthrough](docs/demo.md)
 
 ## One workstream
 

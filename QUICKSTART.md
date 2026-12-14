@@ -76,7 +76,7 @@ AgentSlots accepts any existing linked worktree path:
 scripts/slots attach --worktree /path/to/worktree --service web --service db
 ```
 
-AgentSlots coordinates runtime resources only. `scripts/slots release --worktree PATH` leaves Git branch and worktree cleanup to the caller. The installer does not grant host permissions or add access to `.git`.
+`scripts/slots release --worktree PATH` keeps the folder and branch. Use `scripts/slots done SLUG` to clean up a merged worktree and its matching remote branch. The installer does not grant host permissions or add access to `.git`.
 
 ## 4. Inspect, pause, and release
 
