@@ -31,7 +31,9 @@ Projects may define hooks for dependency/code generation preparation, server lau
 
 See `.agent-slots.conf.example` for the current hook signatures and behavior.
 
-The user or a repo script owns the Git worktree lifecycle. AgentSlots attaches to an existing linked worktree and releases runtime resources only. It never imports code or deletes Git branches/worktrees.
+Use `scripts/slots new SLUG` to create a sibling worktree or `scripts/slots attach` to use an existing one. Set `AGENT_WORKTREE_PREFIX=demo-` to name sibling folders like `demo-recap`. Release keeps Git files and branches. Only `done` removes the worktree and branch.
+
+By default `scripts/slots merge NUMBER` waits for all PR checks. To select one check, add a literal unquoted line such as `MERGE_CHECK=ci` to the project configuration. A nonempty environment override takes precedence.
 
 ## Coordination and lease state
 

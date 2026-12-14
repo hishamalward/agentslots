@@ -1,19 +1,30 @@
-# Web-only walkthrough
+# Two worktrees, one web slot
 
-The README demo shows two existing linked worktrees: a frontend task and a docs task. Git created both before AgentSlots ran. Only the frontend requested resources.
+The [animated walkthrough](demo.gif) shows a disposable macOS repository using the
+0.4.0 scripts from `ec71d9e`. The cards visualize the CLI results. Paths and output are abridged.
+
+[Install AgentSlots and the short command](../QUICKSTART.md). In a fresh project with
+`AGENT_WORKTREE_PREFIX=demo-`, an ignored environment file and a clean main checkout,
+run these commands from the project root.
 
 ```sh
-slots status --repo /demo/project
-slots attach --worktree /demo/frontend --service web
-slots start web --worktree /demo/frontend
-slots pause --worktree /demo/frontend
-slots release --worktree /demo/frontend
+slots new docs
+slots new frontend --service web
+slots ls
+slots status
+slots release --worktree ../demo-frontend
+slots ls
+slots done frontend
+slots done docs
+slots ls
 ```
 
-The recording used a disposable repository with a project `agent_start_web` hook running Python’s HTTP server on loopback. A real HTTP request succeeded. Pause stopped the recorded process; release removed the runtime claim while both worktrees and task branches remained. No database, queue or simulator was allocated. The docs task never attached a runtime.
+The docs worktree used no slot. The frontend reserved slot 1 and port 3100 in this run.
+The port depends on project configuration and availability. No server, database, queue
+or simulator was started.
 
-Recorded on macOS from runtime revision `c7c6d8f83cad7a1864993abf81f6133f85d40c7a`. Output is abridged, temporary paths are shortened to `/demo`, and port 59168 was allocated for this run; ports depend on project configuration and availability. The cards visualize the recorded state; they are not a dashboard shipped by the CLI.
+Release left both folders intact. Both branches still matched main, so the two
+`done` commands removed them and left only the main checkout. For real changes,
+merge the PR and fast-forward main before cleanup.
 
-The demo uses explicit pause. Idle pause requires scheduling `sweep --yes`; AgentSlots does not install a scheduler. See [optional scheduling](launchd-scheduling.md).
-
-[Static final frame](demo-poster.svg) · [Animated walkthrough](demo.gif)
+[Static view of both worktrees](demo-poster.svg)

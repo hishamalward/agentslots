@@ -1,6 +1,12 @@
 # Acceptance status
 
-The previous 0.2.0 runtime checks exercised the branch-creating and worktree-removing interface. That interface is retired; its results do not verify the current attach-only contract.
+## 0.4.0 combined workflow
+
+[PR 9](https://github.com/hishamalward/agentslots/pull/9) integrated Git worktrees and checked merges. Both macOS CI runs passed. Local checks covered 94 Vitest cases, 10 Python tests, both shell self-tests, ShellCheck and TypeScript.
+
+The [two-worktree walkthrough](demo.md) exercised the installed launcher, web allocation, release and Git cleanup. The managed shell denied process inspection, so the full local stack and simulator checks could not establish host support. The walkthrough did not provision PostgreSQL or launch a server.
+
+## Historical 0.3.0 runtime evidence
 
 The 0.3.0 gate (`npm run check`) covers shell syntax/ShellCheck, TypeScript, 96 Vitest cases across 12 files and 7 Python tests. The two simulator shutdown-failure states run as separate cases with the existing per-case deadline; they retain the same ownership assertions. Check results for the intended revision on [the candidate PR](https://github.com/hishamalward/agentslots/pull/4) before merging or publishing. CI results are source verification, not an installed-host acceptance run.
 
@@ -8,7 +14,7 @@ The automated suites cover allocation, installer behavior and runtime lifecycle.
 
 Disposable service smokes, separate from CI:
 
-- The [recorded web-only demo](demo.md) served real HTTP, paused the owned process and released resources while retaining both Git worktrees; no database, queue or simulator was allocated.
+- The original web-only demo served real HTTP, paused the owned process and released resources while retaining both Git worktrees; no database, queue or simulator was allocated.
 - A temporary Git worktree attached web, started `/bin/sleep`, paused it, started it again, and paused it; both recorded leaders were gone afterward and the logs were distinct.
 - A local PostgreSQL fixture used disposable source database `agentslots_src_1792105785_32177` and slot database `agentslots_slot_1792105785_32177_1` on `localhost:5432`. Queue attach copied the fixture row, wrote the slot `DATABASE_URL` and `PGBOSS_SCHEMA=pgboss_a1`; release restored the target env, dropped the slot database, and left the source row intact. Cleanup removed the source database; a follow-up catalog query found neither database.
 
