@@ -2,7 +2,7 @@
 
 ## Candidate evidence
 
-The current 0.3.0 attach-only contract and its tested revisions are recorded in
+The historical 0.3.0 attach-only contract and its tested revisions are recorded in
 [acceptance.md](docs/acceptance.md). Earlier branch-creating releases do not verify this
 candidate; release checks must use the exact intended revision.
 

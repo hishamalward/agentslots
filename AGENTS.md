@@ -10,7 +10,7 @@ not launch or coordinate agents, define their plans, or enforce project permissi
 - Keep Bash compatible with macOS system Bash 3.2 and BSD userland. Avoid Bash 4 features and
   GNU-only utility flags.
 - Treat `.agent-slots.conf` as trusted shell code. Never put credentials in it.
-- Check ownership before releasing databases, processes, or locks; never remove Git worktrees. Unknown ownership
+- Check ownership before releasing databases, processes, or locks; only explicit `done` removes Git worktrees. Unknown ownership
   means refuse and explain how to inspect it.
 - Keep project-specific setup and server commands in configuration hooks, not in the shared core.
 - Do not add Linux, Windows, cloud, container, daemon, dashboard, or orchestration support without
@@ -21,8 +21,8 @@ not launch or coordinate agents, define their plans, or enforce project permissi
 - Display name: AgentSlots. Repository and package name: `agentslots`.
   Existing `.agent-slots.conf` and `~/.agent-slots` paths stay compatible.
 - Product documentation is Markdown. Keep the README concise and link to focused guides.
-- AgentSlots attaches resources to existing linked worktrees; it never creates or deletes Git
-  worktrees or branches, and does not generate plans, handovers, or task records.
+- Keep Git lifecycle in workstream.sh, PR checks in merge.sh and runtime ownership in the
+  runtime helpers. Attach and release must never change the Git worktree lifecycle.
 - Derive workspace identity from Git. Keep resource ownership and leases in the worktree's
   Git administrative directory; do not add a second task registry.
 - Describe verification as historical or pending unless it was run against the current revision.

@@ -25,7 +25,7 @@ function fixture() {
   const primary = repo, tree = path.join(base, 'task');
   execFileSync(realGit, ['worktree', 'add', '-qb', 'feat/runtime', tree], { cwd: primary });
   mock(bin, 'lsof', 'exit 1');
-  execFileSync('bash', ['scripts/agent-slots', 'attach', '--worktree', tree, '--service', 'mobile'], {
+  execFileSync('bash', ['scripts/slots', 'attach', '--worktree', tree, '--service', 'mobile'], {
     cwd: primary, env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, AGENT_REPO_ROOT: primary }, stdio: 'pipe',
   });
   return { base, repo: tree, primary, bin };

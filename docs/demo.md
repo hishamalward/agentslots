@@ -3,11 +3,11 @@
 The README demo shows two existing linked worktrees: a frontend task and a docs task. Git created both before AgentSlots ran. Only the frontend requested resources.
 
 ```sh
-agent-slots status --repo /demo/project
-agent-slots attach --worktree /demo/frontend --service web
-agent-slots start web --worktree /demo/frontend
-agent-slots pause --worktree /demo/frontend
-agent-slots release --worktree /demo/frontend
+slots status --repo /demo/project
+slots attach --worktree /demo/frontend --service web
+slots start web --worktree /demo/frontend
+slots pause --worktree /demo/frontend
+slots release --worktree /demo/frontend
 ```
 
 The recording used a disposable repository with a project `agent_start_web` hook running Python’s HTTP server on loopback. A real HTTP request succeeded. Pause stopped the recorded process; release removed the runtime claim while both worktrees and task branches remained. No database, queue or simulator was allocated. The docs task never attached a runtime.

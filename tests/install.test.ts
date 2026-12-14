@@ -21,6 +21,45 @@ const text = (dir: string, file: string) => readFileSync(path.join(dir, file), '
 afterEach(() => { for (const dir of temporary.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
 describe('pinned runtime installer', () => {
+  it('opens and finishes an installed worktree with spaces and a runtime', () => {
+    const dir = fixture();
+    writeFileSync(path.join(dir, '.agent-slots.conf'), 'AGENT_PROJECT_SLUG=demo\nAGENT_WORKTREE_PREFIX="demo space-"\n');
+    expect(run(dir, '--apply').status).toBe(0);
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: dir });
+    writeFileSync(path.join(dir, '.gitignore'), '.agent\n.env\n');
+    git('add', '.');
+    git('-c', 'user.name=test', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'init');
+    const slots = (...args: string[]) => execFileSync('scripts/slots', args, { cwd: dir, encoding: 'utf8' });
+    const slug = path.basename(dir).toLowerCase();
+    const tree = path.join(path.dirname(realpathSync(dir)), 'demo space-' + slug);
+    temporary.push(tree);
+    slots('new', slug, '--service', 'web');
+    expect(slots('ls')).toContain(tree);
+    expect(slots('ls')).toMatch(/slot [1-9]/);
+    slots('done', slug);
+    expect(existsSync(tree)).toBe(false);
+  }, 30000);
+
+  it('rejects preview typos before gh and waits for the configured check', () => {
+    const dir = fixture();
+    writeFileSync(path.join(dir, '.agent-slots.conf'), 'MERGE_CHECK=project-check\n');
+    writeFileSync(path.join(dir, 'gh'), `#!/bin/bash
+echo "$*" >> calls
+case "$1 $2" in
+  "pr view") echo abc12345 ;;
+  "api "*) echo "completed success" ;;
+  *) exit 1 ;;
+esac
+`, { mode: 0o755 });
+    const merge = (flag: string) => spawnSync(path.join(root, 'scripts/slots'), ['merge', '42', flag],
+      { cwd: dir, env: { ...process.env, PATH: dir + ':' + process.env.PATH, MERGE_CHECK: '' } });
+    expect(merge('--dryrun').status).toBe(2);
+    expect(existsSync(path.join(dir, 'calls'))).toBe(false);
+    expect(merge('--dry-run').status).toBe(0);
+    expect(text(dir, 'calls')).toContain('check_name=project-check');
+    expect(text(dir, 'calls')).not.toContain('pr merge');
+  });
+
   it('previews without creating configuration, wrappers or records', () => {
     const dir = fixture();
     expect(run(dir).status).toBe(0);
@@ -36,14 +75,14 @@ describe('pinned runtime installer', () => {
     expect(text(dir, '.agent-slots.conf')).toBe('AGENT_PROJECT_SLUG=custom\n');
     expect(text(dir, 'AGENTS.md')).toContain('# Existing instructions');
     expect(text(dir, 'AGENTS.md')).toContain('attach --worktree PATH');
-    expect(text(dir, 'AGENTS.md')).toContain('never creates or removes Git branches/worktrees');
-    expect(text(dir, 'scripts/agent-slots')).toContain('.agents/agentslots/scripts/agent-slots');
-    expect(existsSync(path.join(dir, '.agents/agentslots/scripts/agent-slots'))).toBe(true);
+    expect(text(dir, 'AGENTS.md')).toContain('scripts/slots new <slug>');
+    expect(text(dir, 'scripts/slots')).toContain('.agents/agentslots/scripts/slots');
+    expect(existsSync(path.join(dir, '.agents/agentslots/scripts/slots'))).toBe(true);
     expect(existsSync(path.join(dir, '.agents/agentslots/scripts/agent-runtime.sh'))).toBe(true);
     expect(existsSync(path.join(dir, '.agents/agentslots/scripts/lib/agent-runtime.py'))).toBe(true);
     expect(existsSync(path.join(dir, '.agents/agentslots/docs/launchd-scheduling.md'))).toBe(true);
     expect(existsSync(path.join(dir, '.agents/agentslots/docs/launchd-sweep.plist.example'))).toBe(true);
-    expect(text(dir, 'scripts/agent-slots')).toContain('.agents/agentslots/scripts/agent-slots');
+    expect(text(dir, 'scripts/slots')).toContain('.agents/agentslots/scripts/slots');
     expect(existsSync(path.join(dir, '.agents/agentslots/scripts/agent-up.sh'))).toBe(true);
     expect(existsSync(path.join(dir, 'scripts/agent-up.sh'))).toBe(false);
     expect(existsSync(path.join(dir, 'CLAUDE.md'))).toBe(false);
@@ -59,14 +98,14 @@ describe('pinned runtime installer', () => {
     const dir = fixture();
     mkdirSync(path.join(dir, 'scripts'));
     const original = '#!/bin/bash\r\necho original';
-    writeFileSync(path.join(dir, 'scripts/agent-slots'), original);
+    writeFileSync(path.join(dir, 'scripts/slots'), original);
     expect(run(dir, '--apply').status).toBe(1);
-    expect(text(dir, 'scripts/agent-slots')).toBe(original);
+    expect(text(dir, 'scripts/slots')).toBe(original);
     expect(run(dir, '--adopt-existing', '--apply').status).toBe(0);
     expect(run(dir, '--uninstall').status).toBe(0);
     expect(existsSync(path.join(dir, '.agents/agentslots-install.json'))).toBe(true);
     expect(run(dir, '--uninstall', '--apply').status).toBe(0);
-    expect(text(dir, 'scripts/agent-slots')).toBe(original);
+    expect(text(dir, 'scripts/slots')).toBe(original);
     expect(existsSync(path.join(dir, '.agents/agentslots'))).toBe(false);
   });
 

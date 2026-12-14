@@ -6,7 +6,7 @@
   <string>com.agentslots.sweep.REPLACE_WITH_WORKTREE_NAME</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/ABSOLUTE/PROJECT/PATH/scripts/agent-slots</string>
+    <string>/ABSOLUTE/PROJECT/PATH/scripts/slots</string>
     <string>sweep</string>
     <string>--yes</string>
     <string>--repo</string>

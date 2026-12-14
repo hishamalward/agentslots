@@ -4,7 +4,7 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const CLI = path.resolve(__dirname, '../scripts/agent-slots');
+const CLI = path.resolve(__dirname, '../scripts/slots');
 
 describe('Git ownership stays with the caller', () => {
   let root: string, primary: string, tree: string;

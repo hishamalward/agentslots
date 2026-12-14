@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -eu
+root=$(git rev-parse --show-toplevel)
+[ -x "$root/scripts/slots" ] || { echo "slots: install AgentSlots in $root first" >&2; exit 1; }
+exec "$root/scripts/slots" "$@"

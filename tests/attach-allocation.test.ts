@@ -63,13 +63,13 @@ describe('attach allocation ownership and rollback', () => {
     chmodSync(file, 0o755);
   }
   function run(args: string[], extra: Record<string, string> = {}, cwd = main) {
-    return spawnSync(path.join(main, 'scripts/agent-slots'), ['attach', '--worktree', wt, ...args], {
+    return spawnSync(path.join(main, 'scripts/slots'), ['attach', '--worktree', wt, ...args], {
       cwd, encoding: 'utf8',
       env: { ...process.env, PATH: bin + ':' + process.env.PATH, MOCK_DB_STATE: dbState, MOCK_DB_LOG: dbLog, MOCK_PSQL_LOG: psqlLog, ...extra },
     });
   }
   function release(extra: Record<string, string> = {}) {
-    return spawnSync(path.join(main, 'scripts/agent-slots'), ['release', '--worktree', wt], {
+    return spawnSync(path.join(main, 'scripts/slots'), ['release', '--worktree', wt], {
       cwd: main, encoding: 'utf8',
       env: { ...process.env, PATH: bin + ':' + process.env.PATH, MOCK_DB_STATE: dbState, MOCK_DB_LOG: dbLog, MOCK_PSQL_LOG: psqlLog, ...extra },
     });
